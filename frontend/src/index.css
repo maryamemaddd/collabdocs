@@ -167,9 +167,13 @@
   top: 0;
   bottom: -2px;
   width: 4px;
-  background-color: #3b82f6;
+  background-color: transparent;
   pointer-events: none;
   z-index: 20;
+}
+
+.tiptap-editor .ProseMirror.resize-cursor .column-resize-handle {
+  background-color: rgba(59, 130, 246, 0.45);
 }
 
 .tiptap-editor .ProseMirror.resize-cursor {
