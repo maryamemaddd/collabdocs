@@ -569,7 +569,7 @@ export default function EditorPage() {
           transition={{ duration: 0.25 }}
           onMouseDown={handleEditorMouseDown}
           style={{ minHeight: `${pageCount * 297}mm` }}
-          className="relative a4-page-canvas mx-auto bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-8 sm:p-[20mm] tiptap-editor"
+          className="relative a4-page-canvas mx-auto bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 sm:p-[25.4mm] tiptap-editor"
         >
           {editor?.isActive('table') && !isReadOnly && (
             <div className="sticky top-28 z-30 mx-auto w-fit mb-2 flex items-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg px-2 py-1 text-xs">
