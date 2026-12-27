@@ -120,7 +120,8 @@ export default function EditorPage() {
     content: '',
     editable: !isReadOnly,
     editorProps: {
-      handleDrop: (view, event) => {
+      handleDrop: (view, event, _slice, moved) => {
+        if (moved) return false;
         const files = event.dataTransfer?.files;
         if (!files || files.length === 0) return false;
         const file = files[0];
