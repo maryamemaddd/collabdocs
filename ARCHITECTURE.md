@@ -17,7 +17,7 @@ CollabDocs is a monorepo full-stack application with a decoupled React SPA front
   - `ThemeContext.jsx`: Persists Light/Dark Mode (`collabdocs_theme`) and toggles the `.dark` class on `<html>`.
   - `ToastContext.jsx`: Provides animated toast notifications.
 - **API Client (`api/client.js`):** Axios instance configured with `VITE_API_URL`, automatically attaching `Authorization: Bearer <token>` and redirecting to `/login` on `401` responses.
-- **Editor (`pages/EditorPage.jsx`):** Uses Tiptap (`StarterKit`, `Underline`, `Placeholder`) with debounced auto-save (`800ms`), `titleRef` to avoid stale closures, live document statistics, `FindReplaceBar`, `CommentsPanel`, `VersionHistoryPanel`, `ShareModal`, and `utils/exportDoc.js`.
+- **Editor (`pages/EditorPage.jsx`):** Uses Tiptap (`StarterKit`, `Underline`, `TextStyle`, `FontFamily`, `FontSize`, `Color`, `Highlight`, `TextAlign`, `Subscript`, `Superscript`, `Table`, `TableRow`, `TableHeader`, `TableCell`, `ResizableImage`, `Placeholder`) with debounced auto-save (`800ms`), `titleRef` to avoid stale closures, live document statistics, `FindReplaceBar`, `CommentsPanel`, `VersionHistoryPanel`, `ShareModal`, and `utils/exportDoc.js` (`.docx` via `docx`, PDF, `.md`, `.txt`). Uploaded/pasted images are stored as base64 Data URLs (2MB limit) within document HTML.
 
 ## 3. Backend Architecture (`backend/src/`)
 
@@ -26,7 +26,7 @@ CollabDocs is a monorepo full-stack application with a decoupled React SPA front
   - Production (Vercel): `api/index.js` caches the MongoDB connection across serverless invocations and delegates requests to `src/app.js`.
 - **Middleware:**
   - `auth.js`: Verifies JWT Bearer tokens and attaches `req.user`.
-  - `upload.js`: Multer memory storage restricting uploads to `.txt` and `.md` up to `MAX_FILE_SIZE_MB` (default `2MB`).
+  - `upload.js`: Multer memory storage restricting uploads to `.txt`, `.md`, and `.docx` (parsed via `mammoth`) up to `MAX_FILE_SIZE_MB` (default `5MB`).
   - `errorHandler.js`: Centralized handling for Multer, Mongoose validation, CastError, and duplicate key errors.
 - **Data Models (`models/`):**
   - `User`: `name`, `email` (unique, lowercase), `password` (hashed with `bcryptjs`).

@@ -29,5 +29,5 @@ This document summarizes how AI tools were used to build, debug, and deploy **Co
 ## 4. Verification Process
 
 - **Automated Tests:** Ran `npm test` (Jest + Supertest) in `backend/` and `npx vitest run` in `frontend/` after every major change.
-- **Production Builds:** Verified `npm run build` (`tsc && vite build`) in `frontend/` with zero errors.
+- **Production Builds:** Verified `npm run build` (`vite build`) in `frontend/` with zero errors.
 - **Live Deployment Checks:** Verified `https://collabdocs-api.vercel.app/api/health` and `https://collabdocs-app-sigma.vercel.app` after deploying to Vercel.
