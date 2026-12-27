@@ -65,6 +65,8 @@ function ResizableImageComponent({ node, updateAttributes, selected, editor }) {
 
   return (
     <NodeViewWrapper
+      data-drag-handle
+      draggable={editor.isEditable}
       className={`relative inline-block max-w-full my-2 group ${
         selected || resizing ? 'outline-1 outline-dashed outline-slate-400' : ''
       }`}
@@ -74,8 +76,6 @@ function ResizableImageComponent({ node, updateAttributes, selected, editor }) {
         src={node.attrs.src}
         alt={node.attrs.alt || ''}
         title={node.attrs.title || ''}
-        data-drag-handle
-        draggable={editor.isEditable}
         style={{
           width: node.attrs.width || 'auto',
           height: node.attrs.height || 'auto',
@@ -91,7 +91,7 @@ function ResizableImageComponent({ node, updateAttributes, selected, editor }) {
             key={h.id}
             onMouseDown={startResize(h.xDir, h.yDir)}
             title="Drag to resize"
-            className={`absolute w-2.5 h-2.5 bg-slate-600 dark:bg-blue-500 border border-white rounded-[1px] opacity-0 group-hover:opacity-100 transition-opacity shadow-xs ${h.cls}`}
+            className={`absolute z-10 w-2.5 h-2.5 bg-slate-600 dark:bg-blue-500 border border-white rounded-[1px] opacity-0 group-hover:opacity-100 transition-opacity shadow-xs ${h.cls}`}
           />
         ))}
     </NodeViewWrapper>
