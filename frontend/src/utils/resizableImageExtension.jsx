@@ -83,10 +83,19 @@ function ResizableImageComponent({ node, updateAttributes, deleteNode, selected,
     const startY = e.clientY;
     const startLeft = parseInt(node.attrs.offsetX || '0', 10) || 0;
     const startTop = parseInt(node.attrs.offsetY || '0', 10) || 0;
+    const editorEl = imgRef.current?.closest('.ProseMirror');
+    const maxOffsetX = Math.max(
+      0,
+      (editorEl?.clientWidth || 640) - (imgRef.current?.offsetWidth || 200)
+    );
+
+    const clampMove = (ev) => ({
+      nextLeft: Math.max(0, Math.min(maxOffsetX, startLeft + (ev.clientX - startX))),
+      nextTop: Math.max(0, Math.min(300, startTop + (ev.clientY - startY))),
+    });
 
     const onMouseMove = (moveEvent) => {
-      const nextLeft = Math.max(-200, Math.min(500, startLeft + (moveEvent.clientX - startX)));
-      const nextTop = Math.max(-100, Math.min(400, startTop + (moveEvent.clientY - startY)));
+      const { nextLeft, nextTop } = clampMove(moveEvent);
       if (imgRef.current?.parentElement) {
         imgRef.current.parentElement.style.transform = `translate(${nextLeft}px, ${nextTop}px)`;
       }
@@ -95,8 +104,7 @@ function ResizableImageComponent({ node, updateAttributes, deleteNode, selected,
     const onMouseUp = (upEvent) => {
       document.removeEventListener('mousemove', onMouseMove);
       document.removeEventListener('mouseup', onMouseUp);
-      const nextLeft = Math.max(-200, Math.min(500, startLeft + (upEvent.clientX - startX)));
-      const nextTop = Math.max(-100, Math.min(400, startTop + (upEvent.clientY - startY)));
+      const { nextLeft, nextTop } = clampMove(upEvent);
       updateAttributes({ offsetX: nextLeft, offsetY: nextTop });
     };
 
