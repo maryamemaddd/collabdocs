@@ -11,7 +11,7 @@
 /* Tiptap Editor Styles */
 .tiptap-editor .ProseMirror {
   outline: none;
-  min-height: 297mm;
+  min-height: calc(297mm - 40mm);
   line-height: 1.75;
   font-size: 1.03125rem;
   color: #1e293b;
