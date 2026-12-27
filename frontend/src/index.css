@@ -22,7 +22,7 @@
   width: 100%;
   max-width: 210mm;
   min-height: 297mm;
-  overflow-x: hidden;
+  overflow-x: clip;
   background-color: #ffffff;
   background-image: repeating-linear-gradient(
     to bottom,
