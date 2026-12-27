@@ -337,14 +337,14 @@ export default function EditorPage() {
   useEffect(() => {
     const el = canvasRef.current;
     if (!el) return;
-    const A4_CONTENT_PX = 971; // 297mm - 40mm padding at 96dpi
+    const A4_CONTENT_PX = 960; // 80% A4 content height
+    const prose = el.querySelector('.ProseMirror');
+    if (!prose) return;
     const observer = new ResizeObserver(() => {
-      const prose = el.querySelector('.ProseMirror');
-      if (!prose) return;
-      const needed = Math.max(1, Math.ceil((prose.scrollHeight - 20) / A4_CONTENT_PX));
+      const needed = Math.max(1, Math.ceil(prose.scrollHeight / A4_CONTENT_PX));
       setPageCount(needed);
     });
-    observer.observe(el);
+    observer.observe(prose);
     return () => observer.disconnect();
   }, [loading]);
 
