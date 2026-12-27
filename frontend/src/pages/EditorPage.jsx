@@ -108,7 +108,7 @@ export default function EditorPage() {
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Subscript,
       Superscript,
-      Table.extend({ draggable: true }).configure({ resizable: true }),
+      Table.extend({ draggable: true }).configure({ resizable: true, cellMinWidth: 50 }),
       TableRow,
       TableHeader,
       TableCell,
@@ -119,6 +119,60 @@ export default function EditorPage() {
     ],
     content: '',
     editable: !isReadOnly,
+    editorProps: {
+      handleDrop: (view, event) => {
+        const files = event.dataTransfer?.files;
+        if (!files || files.length === 0) return false;
+        const file = files[0];
+        if (!['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(file.type)) {
+          toast.error('Only PNG, JPG, GIF, and WEBP images are supported.');
+          return true;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+          toast.error('Image size must be 2MB or less.');
+          return true;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === 'string') {
+            const coords = view.posAtCoords({ left: event.clientX, top: event.clientY });
+            const node = view.state.schema.nodes.image.create({ src: reader.result });
+            const tr = view.state.tr.insert(coords ? coords.pos : view.state.selection.from, node);
+            view.dispatch(tr);
+          }
+        };
+        reader.readAsDataURL(file);
+        return true;
+      },
+      handlePaste: (view, event) => {
+        const items = event.clipboardData?.items;
+        if (!items) return false;
+        for (const item of items) {
+          if (item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (!file) continue;
+            if (!['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(file.type)) {
+              toast.error('Only PNG, JPG, GIF, and WEBP images are supported.');
+              return true;
+            }
+            if (file.size > 2 * 1024 * 1024) {
+              toast.error('Image size must be 2MB or less.');
+              return true;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+              if (typeof reader.result === 'string') {
+                const node = view.state.schema.nodes.image.create({ src: reader.result });
+                view.dispatch(view.state.tr.replaceSelectionWith(node));
+              }
+            };
+            reader.readAsDataURL(file);
+            return true;
+          }
+        }
+        return false;
+      },
+    },
     onUpdate: ({ editor: ed }) => {
       setDocText(ed.getText());
       if (isInitialLoadRef.current) return;
@@ -409,7 +463,7 @@ export default function EditorPage() {
       </header>
 
       {/* Formatting Toolbar */}
-      <EditorToolbar editor={editor} readOnly={isReadOnly} />
+      <EditorToolbar editor={editor} readOnly={isReadOnly} onError={(msg) => toast.error(msg)} />
 
       {/* Find & Replace Bar */}
       <FindReplaceBar

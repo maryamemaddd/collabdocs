@@ -1,23 +1,25 @@
 import Image from '@tiptap/extension-image';
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react';
 import { useRef, useState } from 'react';
+import { AlignLeft, AlignCenter, AlignRight, Trash2 } from 'lucide-react';
 
 const HANDLES = [
-  { id: 'nw', xDir: -1, yDir: -1, cls: '-top-1 -left-1 cursor-nwse-resize' },
-  { id: 'n', xDir: 0, yDir: -1, cls: '-top-1 left-1/2 -translate-x-1/2 cursor-ns-resize' },
-  { id: 'ne', xDir: 1, yDir: -1, cls: '-top-1 -right-1 cursor-nesw-resize' },
-  { id: 'w', xDir: -1, yDir: 0, cls: 'top-1/2 -translate-y-1/2 -left-1 cursor-ew-resize' },
-  { id: 'e', xDir: 1, yDir: 0, cls: 'top-1/2 -translate-y-1/2 -right-1 cursor-ew-resize' },
-  { id: 'sw', xDir: -1, yDir: 1, cls: '-bottom-1 -left-1 cursor-nesw-resize' },
-  { id: 's', xDir: 0, yDir: 1, cls: '-bottom-1 left-1/2 -translate-x-1/2 cursor-ns-resize' },
-  { id: 'se', xDir: 1, yDir: 1, cls: '-bottom-1 -right-1 cursor-nwse-resize' },
+  { id: 'nw', xDir: -1, yDir: -1, corner: true, cls: '-top-1 -left-1 cursor-nwse-resize' },
+  { id: 'n', xDir: 0, yDir: -1, corner: false, cls: '-top-1 left-1/2 -translate-x-1/2 cursor-ns-resize' },
+  { id: 'ne', xDir: 1, yDir: -1, corner: true, cls: '-top-1 -right-1 cursor-nesw-resize' },
+  { id: 'w', xDir: -1, yDir: 0, corner: false, cls: 'top-1/2 -translate-y-1/2 -left-1 cursor-ew-resize' },
+  { id: 'e', xDir: 1, yDir: 0, corner: false, cls: 'top-1/2 -translate-y-1/2 -right-1 cursor-ew-resize' },
+  { id: 'sw', xDir: -1, yDir: 1, corner: true, cls: '-bottom-1 -left-1 cursor-nesw-resize' },
+  { id: 's', xDir: 0, yDir: 1, corner: false, cls: '-bottom-1 left-1/2 -translate-x-1/2 cursor-ns-resize' },
+  { id: 'se', xDir: 1, yDir: 1, corner: true, cls: '-bottom-1 -right-1 cursor-nwse-resize' },
 ];
 
-function ResizableImageComponent({ node, updateAttributes, selected, editor }) {
+function ResizableImageComponent({ node, updateAttributes, deleteNode, selected, editor }) {
   const imgRef = useRef(null);
   const [resizing, setResizing] = useState(false);
+  const align = node.attrs.align || 'left';
 
-  const startResize = (xDir, yDir) => (e) => {
+  const startResize = (xDir, yDir, corner) => (e) => {
     if (!editor.isEditable) return;
     e.preventDefault();
     e.stopPropagation();
@@ -26,17 +28,23 @@ function ResizableImageComponent({ node, updateAttributes, selected, editor }) {
     const startY = e.clientY;
     const startWidth = imgRef.current ? imgRef.current.offsetWidth : 300;
     const startHeight = imgRef.current ? imgRef.current.offsetHeight : 200;
+    const aspectRatio = startHeight > 0 ? startWidth / startHeight : 1;
     setResizing(true);
 
     const calcSize = (ev) => {
-      const nextWidth =
+      let nextWidth =
         xDir === 0
           ? null
-          : Math.max(60, Math.min(800, startWidth + (ev.clientX - startX) * xDir));
-      const nextHeight =
+          : Math.max(60, Math.min(720, startWidth + (ev.clientX - startX) * xDir));
+      let nextHeight =
         yDir === 0
           ? null
           : Math.max(40, Math.min(800, startHeight + (ev.clientY - startY) * yDir));
+
+      // Corners preserve aspect ratio
+      if (corner && nextWidth !== null) {
+        nextHeight = Math.round(nextWidth / aspectRatio);
+      }
       return { nextWidth, nextHeight };
     };
 
@@ -63,14 +71,55 @@ function ResizableImageComponent({ node, updateAttributes, selected, editor }) {
     document.addEventListener('mouseup', onMouseUp);
   };
 
+  const wrapperAlignClass =
+    align === 'center' ? 'mx-auto' : align === 'right' ? 'ml-auto' : 'mr-auto';
+
   return (
     <NodeViewWrapper
       data-drag-handle
       draggable={editor.isEditable}
-      className={`relative inline-block max-w-full my-2 group ${
+      className={`relative block w-fit max-w-full my-2 group ${wrapperAlignClass} ${
         selected || resizing ? 'outline-1 outline-dashed outline-slate-400' : ''
       }`}
     >
+      {selected && editor.isEditable && (
+        <div className="absolute -top-9 left-1/2 -translate-x-1/2 z-20 flex items-center gap-0.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg px-1.5 py-1">
+          <button
+            type="button"
+            onClick={() => updateAttributes({ align: 'left' })}
+            title="Align Left"
+            className={`p-1 rounded ${align === 'left' ? 'bg-blue-100 text-blue-600' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+          >
+            <AlignLeft className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => updateAttributes({ align: 'center' })}
+            title="Align Center"
+            className={`p-1 rounded ${align === 'center' ? 'bg-blue-100 text-blue-600' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+          >
+            <AlignCenter className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => updateAttributes({ align: 'right' })}
+            title="Align Right"
+            className={`p-1 rounded ${align === 'right' ? 'bg-blue-100 text-blue-600' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+          >
+            <AlignRight className="w-3.5 h-3.5" />
+          </button>
+          <div className="w-px h-3.5 bg-slate-200 dark:bg-slate-700 mx-0.5" />
+          <button
+            type="button"
+            onClick={deleteNode}
+            title="Delete Image"
+            className="p-1 rounded text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
       <img
         ref={imgRef}
         src={node.attrs.src}
@@ -89,7 +138,7 @@ function ResizableImageComponent({ node, updateAttributes, selected, editor }) {
         HANDLES.map((h) => (
           <div
             key={h.id}
-            onMouseDown={startResize(h.xDir, h.yDir)}
+            onMouseDown={startResize(h.xDir, h.yDir, h.corner)}
             title="Drag to resize"
             className={`absolute z-10 w-2.5 h-2.5 bg-slate-600 dark:bg-blue-500 border border-white rounded-[1px] opacity-0 group-hover:opacity-100 transition-opacity shadow-xs ${h.cls}`}
           />
@@ -112,12 +161,22 @@ export const ResizableImage = Image.extend({
       height: {
         default: null,
         parseHTML: (element) => element.style.height || element.getAttribute('height') || null,
+        renderHTML: () => ({}),
+      },
+      align: {
+        default: 'left',
+        parseHTML: (element) => element.getAttribute('data-align') || 'left',
         renderHTML: (attributes) => {
-          const styles = ['max-width: 100%'];
+          const styles = ['max-width: 100%', 'display: block'];
           if (attributes.width) styles.push(`width: ${attributes.width}`);
           if (attributes.height) styles.push(`height: ${attributes.height}`);
           else styles.push('height: auto');
-          return { style: styles.join('; ') };
+          if (attributes.align === 'center') styles.push('margin-left: auto; margin-right: auto');
+          else if (attributes.align === 'right') styles.push('margin-left: auto; margin-right: 0');
+          return {
+            'data-align': attributes.align || 'left',
+            style: styles.join('; '),
+          };
         },
       },
     };

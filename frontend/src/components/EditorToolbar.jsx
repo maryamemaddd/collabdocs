@@ -53,9 +53,13 @@ const ToolbarButton = ({ onClick, active, disabled, title, children }) => (
   </button>
 );
 
-export default function EditorToolbar({ editor, readOnly }) {
+const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+const MAX_IMAGE_SIZE = 2 * 1024 * 1024; // 2MB
+
+export default function EditorToolbar({ editor, readOnly, onError }) {
   const imageInputRef = useRef(null);
   const [tableMenuOpen, setTableMenuOpen] = useState(false);
+  const [hoverCell, setHoverCell] = useState({ r: 0, c: 0 });
   const [tableRows, setTableRows] = useState(3);
   const [tableCols, setTableCols] = useState(3);
   const [fontMenuOpen, setFontMenuOpen] = useState(false);
@@ -74,7 +78,14 @@ export default function EditorToolbar({ editor, readOnly }) {
     const file = e.target.files?.[0];
     if (!file) return;
     e.target.value = '';
-    if (!file.type.startsWith('image/')) return;
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      onError?.('Only PNG, JPG, GIF, and WEBP images are supported.');
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      onError?.('Image size must be 2MB or less.');
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
@@ -355,11 +366,49 @@ export default function EditorToolbar({ editor, readOnly }) {
           </ToolbarButton>
 
           {tableMenuOpen && (
-            <div className="absolute left-0 mt-2 w-52 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl p-3 z-50 space-y-2.5">
-              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                Table Size
-              </p>
-              <div className="flex items-center gap-2">
+            <div className="absolute left-0 mt-2 w-60 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl p-3 z-50 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  Insert Table
+                </p>
+                <span className="text-[11px] font-medium text-blue-600 dark:text-blue-400">
+                  {hoverCell.r > 0 ? `${hoverCell.r} × ${hoverCell.c}` : 'Hover grid'}
+                </span>
+              </div>
+              {/* 8x10 Hover Grid (8 rows x 10 cols) */}
+              <div
+                onMouseLeave={() => setHoverCell({ r: 0, c: 0 })}
+                className="grid grid-cols-10 gap-1"
+              >
+                {Array.from({ length: 8 }).map((_, rIdx) =>
+                  Array.from({ length: 10 }).map((__, cIdx) => {
+                    const r = rIdx + 1;
+                    const c = cIdx + 1;
+                    const active = r <= hoverCell.r && c <= hoverCell.c;
+                    return (
+                      <button
+                        key={`${r}-${c}`}
+                        type="button"
+                        onMouseEnter={() => setHoverCell({ r, c })}
+                        onClick={() => {
+                          editor
+                            .chain()
+                            .focus()
+                            .insertTable({ rows: r, cols: c, withHeaderRow: true })
+                            .run();
+                          setTableMenuOpen(false);
+                        }}
+                        className={`w-4 h-4 rounded-[2px] border transition-colors ${
+                          active
+                            ? 'bg-blue-500 border-blue-600'
+                            : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+                        }`}
+                      />
+                    );
+                  })
+                )}
+              </div>
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-end gap-2">
                 <label className="flex-1 text-[11px] text-slate-500 dark:text-slate-400">
                   Rows
                   <input
@@ -382,21 +431,21 @@ export default function EditorToolbar({ editor, readOnly }) {
                     className="mt-1 w-full px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                   />
                 </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    editor
+                      .chain()
+                      .focus()
+                      .insertTable({ rows: tableRows, cols: tableCols, withHeaderRow: true })
+                      .run();
+                    setTableMenuOpen(false);
+                  }}
+                  className="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition-colors"
+                >
+                  Insert
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  editor
-                    .chain()
-                    .focus()
-                    .insertTable({ rows: tableRows, cols: tableCols, withHeaderRow: true })
-                    .run();
-                  setTableMenuOpen(false);
-                }}
-                className="w-full py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition-colors"
-              >
-                Insert {tableRows} &times; {tableCols} Table
-              </button>
             </div>
           )}
         </div>
