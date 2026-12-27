@@ -1,24 +1,39 @@
 # CollabDocs
 
-A full-stack collaborative document management and rich-text editing application inspired by Google Docs.
+A full-stack collaborative document management and rich-text editing SaaS application inspired by Google Docs.
+
+## Live Deployment
+
+- **Frontend (Vercel):** https://collabdocs-app-sigma.vercel.app
+- **Backend API (Vercel):** https://collabdocs-api.vercel.app
+- **Health Check:** https://collabdocs-api.vercel.app/api/health
+- **GitHub Repository:** https://github.com/maryamemaddd/collabdocs
+
+## Core Features
+
+- **Authentication:** User registration, login, JWT-based route protection, and quick demo account sign-in.
+- **Document Management:** Create, rename, edit, auto-save, reopen, and delete documents. Separate **My Documents** and **Shared with Me** sections with live title search.
+- **Rich Text Editor:** Tiptap editor with Bold, Italic, Underline, Headings (H1–H3), Bullet & Numbered Lists, Undo/Redo, and debounced auto-save with live status (`Saved`, `Saving...`, `Unsaved`).
+- **Comments & Discussions:** Document-level comments, replies, resolve/reopen, and author/owner deletion.
+- **Version History:** Automatic debounced snapshots (max once every 2 minutes), version preview, and safe restoration (snapshots current state before restoring).
+- **Find & Replace:** In-document search, match counter, next/previous navigation, single replace, and replace all.
+- **Live Document Statistics:** Real-time word count, character count, paragraph count, and estimated reading time.
+- **File Upload & Export:**
+  - **Upload:** `.txt` and `.md` files (up to 2MB) converted into editable rich-text documents.
+  - **Export:** PDF (print-ready), Markdown (`.md`), and Plain Text (`.txt`).
+- **Sharing & Direct Permissions:** Share documents by email with `viewer` or `editor` roles, update collaborator permissions directly, or remove access. All permissions are enforced on the backend.
+- **Light & Dark Mode:** Persistent theme toggle across all pages, modals, and the editor canvas.
 
 ## Tech Stack
 
-- **Frontend:** React, Vite, Tailwind CSS v4, React Router, Axios, Tiptap Rich Text Editor, Lucide Icons
-- **Backend:** Node.js, Express.js, MongoDB / Mongoose, JWT Authentication, bcryptjs, Multer
+- **Frontend:** React, Vite, Tailwind CSS v4, React Router, Axios, Tiptap, Framer Motion, Lucide Icons
+- **Backend:** Node.js, Express.js, MongoDB Atlas, Mongoose, JWT (`jsonwebtoken`), `bcryptjs`, `multer`
 - **Testing:** Jest + Supertest (backend), Vitest + React Testing Library (frontend)
+- **Deployment:** Vercel (Frontend SPA + Backend Serverless Functions) & MongoDB Atlas
 
-## Features
+## Local Setup
 
-- **Authentication:** Register, login, JWT-protected routes, and seeded demo accounts.
-- **Document Management:** Create, rename, edit, auto-save, reopen, and delete documents. Separate **My Documents** and **Shared with Me** sections with live title search.
-- **Rich Text Editor:** Tiptap editor with Bold, Italic, Underline, Headings (H1–H3), Bullet & Numbered Lists, Undo/Redo, and debounced auto-save with visible save status.
-- **File Upload:** Upload `.txt` and `.md` files (up to 2MB) and convert them into editable documents.
-- **Sharing & Permissions:** Share documents by email with `viewer` or `editor` roles. Permissions are enforced on the backend; only owners can manage sharing or delete documents.
-
-## Setup Instructions
-
-### 1. Backend Setup
+### 1. Backend
 
 ```bash
 cd backend
@@ -26,30 +41,43 @@ npm install
 cp .env.example .env
 ```
 
-Update `backend/.env` with your MongoDB Atlas (or local MongoDB) connection string and a secure `JWT_SECRET`.
+Configure `backend/.env`:
+```env
+PORT=5000
+MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.mongodb.net/collabdocs?retryWrites=true&w=majority
+JWT_SECRET=replace_with_a_strong_random_secret_key
+JWT_EXPIRES_IN=7d
+CLIENT_URL=http://localhost:5173
+MAX_FILE_SIZE_MB=2
+```
 
-Seed the demo accounts and sample documents:
-
+Seed demo accounts (optional, local/dev):
 ```bash
 npm run seed
 ```
 
 Start the backend server:
-
 ```bash
 npm run dev
 ```
 
-### 2. Frontend Setup
+### 2. Frontend
 
 ```bash
 cd frontend
 npm install
 cp .env.example .env
-npm run dev
 ```
 
-The app will be available at `http://localhost:5173`.
+Configure `frontend/.env`:
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+Start the frontend dev server:
+```bash
+npm run dev
+```
 
 ## Demo Credentials
 
@@ -60,14 +88,12 @@ The app will be available at `http://localhost:5173`.
 
 ## Running Tests
 
-**Backend:**
 ```bash
+# Backend tests (Jest + Supertest)
 cd backend
 npm test
-```
 
-**Frontend:**
-```bash
+# Frontend tests (Vitest + React Testing Library)
 cd frontend
 npx vitest run
 ```
