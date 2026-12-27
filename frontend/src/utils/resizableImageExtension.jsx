@@ -174,6 +174,19 @@ function ResizableImageComponent({ node, updateAttributes, deleteNode, selected,
           editor.isEditable ? 'cursor-grab active:cursor-grabbing' : ''
         } ${selected || resizing ? 'ring-2 ring-blue-500' : ''}`}
       />
+      {editor.isEditable && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            deleteNode();
+          }}
+          title="Delete Image"
+          className="absolute top-2 right-2 z-20 p-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+        </button>
+      )}
       {editor.isEditable &&
         HANDLES.map((h) => (
           <div

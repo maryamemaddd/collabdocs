@@ -573,6 +573,14 @@ export default function EditorToolbar({ editor, readOnly, onError }) {
         >
           <ImagePlus className="w-4 h-4" />
         </ToolbarButton>
+        {editor.isActive('image') && (
+          <ToolbarButton
+            onClick={() => editor.chain().focus().deleteSelection().run()}
+            title="Delete Selected Image"
+          >
+            <Trash2 className="w-4 h-4 text-red-500" />
+          </ToolbarButton>
+        )}
         <input
           ref={imageInputRef}
           type="file"
