@@ -341,7 +341,7 @@ export default function EditorPage() {
     const observer = new ResizeObserver(() => {
       const prose = el.querySelector('.ProseMirror');
       if (!prose) return;
-      const needed = Math.max(1, Math.ceil(prose.scrollHeight / A4_CONTENT_PX));
+      const needed = Math.max(1, Math.ceil((prose.scrollHeight - 20) / A4_CONTENT_PX));
       setPageCount(needed);
     });
     observer.observe(el);
