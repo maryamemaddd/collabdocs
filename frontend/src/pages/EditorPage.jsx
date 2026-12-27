@@ -108,7 +108,27 @@ export default function EditorPage() {
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Subscript,
       Superscript,
-      Table.extend({ draggable: true }).configure({ resizable: true, cellMinWidth: 50 }),
+      Table.extend({
+        draggable: true,
+        addAttributes() {
+          return {
+            ...this.parent?.(),
+            align: {
+              default: 'left',
+              parseHTML: (el) => el.getAttribute('data-align') || 'left',
+              renderHTML: (attrs) => {
+                const margin =
+                  attrs.align === 'center'
+                    ? 'margin-left: auto; margin-right: auto;'
+                    : attrs.align === 'right'
+                    ? 'margin-left: auto; margin-right: 0;'
+                    : 'margin-left: 0; margin-right: auto;';
+                return { 'data-align': attrs.align || 'left', style: margin };
+              },
+            },
+          };
+        },
+      }).configure({ resizable: true, cellMinWidth: 50 }),
       TableRow.extend({
         addAttributes() {
           return {
@@ -531,8 +551,45 @@ export default function EditorPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25 }}
           onMouseDown={handleEditorMouseDown}
-          className="a4-page-canvas mx-auto bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-8 sm:p-[20mm] tiptap-editor"
+          className="relative a4-page-canvas mx-auto bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-8 sm:p-[20mm] tiptap-editor"
         >
+          {editor?.isActive('table') && !isReadOnly && (
+            <div className="sticky top-28 z-30 mx-auto w-fit mb-2 flex items-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg px-2 py-1 text-xs">
+              <button
+                type="button"
+                onClick={() => editor.chain().focus().updateAttributes('table', { align: 'left' }).run()}
+                title="Align Table Left"
+                className={`px-2 py-1 rounded ${editor.getAttributes('table').align === 'left' || !editor.getAttributes('table').align ? 'bg-blue-100 text-blue-600 font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+              >
+                Left
+              </button>
+              <button
+                type="button"
+                onClick={() => editor.chain().focus().updateAttributes('table', { align: 'center' }).run()}
+                title="Align Table Center"
+                className={`px-2 py-1 rounded ${editor.getAttributes('table').align === 'center' ? 'bg-blue-100 text-blue-600 font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+              >
+                Center
+              </button>
+              <button
+                type="button"
+                onClick={() => editor.chain().focus().updateAttributes('table', { align: 'right' }).run()}
+                title="Align Table Right"
+                className={`px-2 py-1 rounded ${editor.getAttributes('table').align === 'right' ? 'bg-blue-100 text-blue-600 font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+              >
+                Right
+              </button>
+              <div className="w-px h-3.5 bg-slate-200 dark:bg-slate-700 mx-0.5" />
+              <button
+                type="button"
+                onClick={() => editor.chain().focus().deleteTable().run()}
+                title="Delete Table"
+                className="px-2 py-1 rounded text-red-500 hover:bg-red-50 dark:hover:bg-red-500/15 font-medium"
+              >
+                Delete
+              </button>
+            </div>
+          )}
           <EditorContent editor={editor} />
         </motion.div>
       </main>
