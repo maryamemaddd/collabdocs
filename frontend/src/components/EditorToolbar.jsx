@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import {
   Bold,
   Italic,
@@ -22,6 +22,8 @@ import {
   Redo,
   PlusSquare,
   Trash2,
+  Rows3,
+  Columns3,
 } from 'lucide-react';
 
 const FONTS = [
@@ -54,6 +56,9 @@ const ToolbarButton = ({ onClick, active, disabled, title, children }) => (
 
 export default function EditorToolbar({ editor, readOnly }) {
   const imageInputRef = useRef(null);
+  const [tableMenuOpen, setTableMenuOpen] = useState(false);
+  const [tableRows, setTableRows] = useState(3);
+  const [tableCols, setTableCols] = useState(3);
 
   if (!editor || readOnly) return null;
 
@@ -264,22 +269,81 @@ export default function EditorToolbar({ editor, readOnly }) {
         <div className="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-1" />
 
         {/* Tables & Images */}
-        <ToolbarButton
-          onClick={() =>
-            editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
-          }
-          title="Insert 3x3 Table"
-        >
-          <TableIcon className="w-4 h-4" />
-        </ToolbarButton>
+        <div className="relative">
+          <ToolbarButton
+            onClick={() => setTableMenuOpen((v) => !v)}
+            active={tableMenuOpen || inTable}
+            title="Insert Table"
+          >
+            <TableIcon className="w-4 h-4" />
+          </ToolbarButton>
+
+          {tableMenuOpen && (
+            <div className="absolute left-0 mt-2 w-52 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl p-3 z-50 space-y-2.5">
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                Table Size
+              </p>
+              <div className="flex items-center gap-2">
+                <label className="flex-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  Rows
+                  <input
+                    type="number"
+                    min={1}
+                    max={15}
+                    value={tableRows}
+                    onChange={(e) => setTableRows(Math.max(1, Math.min(15, Number(e.target.value) || 1)))}
+                    className="mt-1 w-full px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                  />
+                </label>
+                <label className="flex-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  Cols
+                  <input
+                    type="number"
+                    min={1}
+                    max={10}
+                    value={tableCols}
+                    onChange={(e) => setTableCols(Math.max(1, Math.min(10, Number(e.target.value) || 1)))}
+                    className="mt-1 w-full px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                  />
+                </label>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  editor
+                    .chain()
+                    .focus()
+                    .insertTable({ rows: tableRows, cols: tableCols, withHeaderRow: true })
+                    .run();
+                  setTableMenuOpen(false);
+                }}
+                className="w-full py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition-colors"
+              >
+                Insert {tableRows} &times; {tableCols} Table
+              </button>
+            </div>
+          )}
+        </div>
 
         {inTable && (
           <>
             <ToolbarButton
               onClick={() => editor.chain().focus().addRowAfter().run()}
-              title="Add Row"
+              title="Add Row Below"
             >
-              <PlusSquare className="w-4 h-4 text-blue-600" />
+              <Rows3 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            </ToolbarButton>
+            <ToolbarButton
+              onClick={() => editor.chain().focus().addColumnAfter().run()}
+              title="Add Column Right"
+            >
+              <Columns3 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            </ToolbarButton>
+            <ToolbarButton
+              onClick={() => editor.chain().focus().deleteRow().run()}
+              title="Delete Row"
+            >
+              <PlusSquare className="w-4 h-4 text-amber-600 rotate-45" />
             </ToolbarButton>
             <ToolbarButton
               onClick={() => editor.chain().focus().deleteTable().run()}
