@@ -24,32 +24,17 @@
   min-height: 297mm;
   overflow-x: clip;
   background-color: #ffffff;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    #ffffff 0,
-    #ffffff calc(297mm - 24px),
-    #cbd5e1 calc(297mm - 24px),
-    #cbd5e1 calc(297mm - 23px),
-    #f1f5f9 calc(297mm - 23px),
-    #f1f5f9 calc(297mm - 1px),
-    #cbd5e1 calc(297mm - 1px),
-    #cbd5e1 297mm
-  );
 }
 
 .dark .a4-page-canvas {
   background-color: #0f172a;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    #0f172a 0,
-    #0f172a calc(297mm - 24px),
-    #1e293b calc(297mm - 24px),
-    #1e293b calc(297mm - 23px),
-    #0B1120 calc(297mm - 23px),
-    #0B1120 calc(297mm - 1px),
-    #1e293b calc(297mm - 1px),
-    #1e293b 297mm
-  );
+}
+
+@media print {
+  .tiptap-editor .ProseMirror img,
+  .tiptap-editor .ProseMirror table {
+    break-inside: avoid;
+  }
 }
 
 .dark .tiptap-editor .ProseMirror {
