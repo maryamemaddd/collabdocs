@@ -608,13 +608,6 @@ export default function EditorPage() {
               </button>
             </div>
           )}
-          {Array.from({ length: Math.max(0, pageCount - 1) }).map((_, idx) => (
-            <div
-              key={idx}
-              style={{ top: `${(idx + 1) * 297}mm` }}
-              className="pointer-events-none absolute left-0 right-0 h-5 -translate-y-1/2 bg-slate-100 dark:bg-[#0B1120] border-y border-slate-200 dark:border-slate-800 z-10"
-            />
-          ))}
           <EditorContent editor={editor} />
         </motion.div>
       </main>
