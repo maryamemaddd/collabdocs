@@ -13,7 +13,6 @@
   outline: none;
   min-height: calc(297mm - 40mm);
   max-width: 100%;
-  overflow-x: hidden;
   line-height: 1.75;
   font-size: 1.03125rem;
   color: #1e293b;
@@ -23,6 +22,7 @@
   width: 100%;
   max-width: 210mm;
   min-height: 297mm;
+  overflow-x: hidden;
   background-color: #ffffff;
   background-image: repeating-linear-gradient(
     to bottom,
