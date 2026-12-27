@@ -74,10 +74,41 @@ function ResizableImageComponent({ node, updateAttributes, deleteNode, selected,
   const wrapperAlignClass =
     align === 'center' ? 'mx-auto' : align === 'right' ? 'ml-auto' : 'mr-auto';
 
+  const startMove = (e) => {
+    if (!editor.isEditable) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const startLeft = parseInt(node.attrs.offsetX || '0', 10) || 0;
+    const startTop = parseInt(node.attrs.offsetY || '0', 10) || 0;
+
+    const onMouseMove = (moveEvent) => {
+      const nextLeft = Math.max(-200, Math.min(500, startLeft + (moveEvent.clientX - startX)));
+      const nextTop = Math.max(-100, Math.min(400, startTop + (moveEvent.clientY - startY)));
+      if (imgRef.current?.parentElement) {
+        imgRef.current.parentElement.style.transform = `translate(${nextLeft}px, ${nextTop}px)`;
+      }
+    };
+
+    const onMouseUp = (upEvent) => {
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseup', onMouseUp);
+      const nextLeft = Math.max(-200, Math.min(500, startLeft + (upEvent.clientX - startX)));
+      const nextTop = Math.max(-100, Math.min(400, startTop + (upEvent.clientY - startY)));
+      updateAttributes({ offsetX: nextLeft, offsetY: nextTop });
+    };
+
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+  };
+
   return (
     <NodeViewWrapper
-      data-drag-handle
-      draggable={editor.isEditable}
+      style={{
+        transform: `translate(${node.attrs.offsetX || 0}px, ${node.attrs.offsetY || 0}px)`,
+      }}
       className={`relative block w-fit max-w-full my-2 group ${wrapperAlignClass} ${
         selected || resizing ? 'outline-1 outline-dashed outline-slate-400' : ''
       }`}
@@ -125,6 +156,7 @@ function ResizableImageComponent({ node, updateAttributes, deleteNode, selected,
         src={node.attrs.src}
         alt={node.attrs.alt || ''}
         title={node.attrs.title || ''}
+        onMouseDown={startMove}
         style={{
           width: node.attrs.width || 'auto',
           height: node.attrs.height || 'auto',
@@ -163,6 +195,16 @@ export const ResizableImage = Image.extend({
         parseHTML: (element) => element.style.height || element.getAttribute('height') || null,
         renderHTML: () => ({}),
       },
+      offsetX: {
+        default: 0,
+        parseHTML: (element) => parseInt(element.getAttribute('data-offset-x') || '0', 10) || 0,
+        renderHTML: () => ({}),
+      },
+      offsetY: {
+        default: 0,
+        parseHTML: (element) => parseInt(element.getAttribute('data-offset-y') || '0', 10) || 0,
+        renderHTML: () => ({}),
+      },
       align: {
         default: 'left',
         parseHTML: (element) => element.getAttribute('data-align') || 'left',
@@ -173,8 +215,13 @@ export const ResizableImage = Image.extend({
           else styles.push('height: auto');
           if (attributes.align === 'center') styles.push('margin-left: auto; margin-right: auto');
           else if (attributes.align === 'right') styles.push('margin-left: auto; margin-right: 0');
+          if (attributes.offsetX || attributes.offsetY) {
+            styles.push(`transform: translate(${attributes.offsetX || 0}px, ${attributes.offsetY || 0}px)`);
+          }
           return {
             'data-align': attributes.align || 'left',
+            'data-offset-x': String(attributes.offsetX || 0),
+            'data-offset-y': String(attributes.offsetY || 0),
             style: styles.join('; '),
           };
         },
