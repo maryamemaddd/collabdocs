@@ -15,7 +15,7 @@ import { Table } from '@tiptap/extension-table';
 import TableRow from '@tiptap/extension-table-row';
 import TableHeader from '@tiptap/extension-table-header';
 import TableCell from '@tiptap/extension-table-cell';
-import Image from '@tiptap/extension-image';
+import { ResizableImage } from '../utils/resizableImageExtension';
 import { FontSize } from '../utils/fontSizeExtension';
 import { motion } from 'framer-motion';
 import {
@@ -112,7 +112,7 @@ export default function EditorPage() {
       TableRow,
       TableHeader,
       TableCell,
-      Image.configure({ inline: false, allowBase64: true }),
+      ResizableImage.configure({ inline: false, allowBase64: true }),
       Placeholder.configure({
         placeholder: 'Start writing your document...',
       }),
