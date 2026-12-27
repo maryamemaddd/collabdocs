@@ -21,12 +21,32 @@
   width: 100%;
   max-width: 210mm;
   min-height: 297mm;
+  background-color: #ffffff;
   background-image: repeating-linear-gradient(
     to bottom,
-    transparent 0,
-    transparent calc(297mm - 2px),
-    rgba(148, 163, 184, 0.35) calc(297mm - 2px),
-    rgba(148, 163, 184, 0.35) 297mm
+    #ffffff 0,
+    #ffffff calc(297mm - 24px),
+    #cbd5e1 calc(297mm - 24px),
+    #cbd5e1 calc(297mm - 23px),
+    #f1f5f9 calc(297mm - 23px),
+    #f1f5f9 calc(297mm - 1px),
+    #cbd5e1 calc(297mm - 1px),
+    #cbd5e1 297mm
+  );
+}
+
+.dark .a4-page-canvas {
+  background-color: #0f172a;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    #0f172a 0,
+    #0f172a calc(297mm - 24px),
+    #1e293b calc(297mm - 24px),
+    #1e293b calc(297mm - 23px),
+    #0B1120 calc(297mm - 23px),
+    #0B1120 calc(297mm - 1px),
+    #1e293b calc(297mm - 1px),
+    #1e293b 297mm
   );
 }
 
