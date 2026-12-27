@@ -57,6 +57,8 @@ export default function EditorPage() {
   const [findOpen, setFindOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [docText, setDocText] = useState('');
+  const [pageCount, setPageCount] = useState(1);
+  const canvasRef = useRef(null);
 
   const saveTimerRef = useRef(null);
   const isInitialLoadRef = useRef(true);
@@ -332,6 +334,20 @@ export default function EditorPage() {
     document.addEventListener('mouseup', onMouseUp);
   };
 
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    const A4_HEIGHT_PX = 1122.5; // 297mm at 96dpi
+    const observer = new ResizeObserver(() => {
+      const prose = el.querySelector('.ProseMirror');
+      if (!prose) return;
+      const needed = Math.max(1, Math.ceil((prose.scrollHeight + 150) / A4_HEIGHT_PX));
+      setPageCount(needed);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [loading]);
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#0B1120]">
@@ -547,10 +563,12 @@ export default function EditorPage() {
       {/* Document Canvas */}
       <main className="flex-1 py-6 sm:py-10 px-3 sm:px-6">
         <motion.div
+          ref={canvasRef}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25 }}
           onMouseDown={handleEditorMouseDown}
+          style={{ minHeight: `${pageCount * 297}mm` }}
           className="relative a4-page-canvas mx-auto bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-8 sm:p-[20mm] tiptap-editor"
         >
           {editor?.isActive('table') && !isReadOnly && (
