@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import {
   Bold,
   Italic,
@@ -66,6 +66,18 @@ export default function EditorToolbar({ editor, readOnly, onError }) {
   const [sizeMenuOpen, setSizeMenuOpen] = useState(false);
   const savedFontRef = useRef('');
   const savedSizeRef = useRef('');
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    if (!editor) return;
+    const onChange = () => setTick((t) => t + 1);
+    editor.on('selectionUpdate', onChange);
+    editor.on('transaction', onChange);
+    return () => {
+      editor.off('selectionUpdate', onChange);
+      editor.off('transaction', onChange);
+    };
+  }, [editor]);
 
   if (!editor || readOnly) return null;
 
