@@ -74,6 +74,24 @@ export default function EditorToolbar({ editor, readOnly, onError }) {
   const currentColor = editor.getAttributes('textStyle').color || '#0f172a';
   const inTable = editor.isActive('table');
 
+  const applyAlignment = (align) => {
+    const { state } = editor;
+    const { $from } = state.selection;
+    const parent = $from.parent;
+    let hasHardBreak = false;
+    parent.forEach((child) => {
+      if (child.type.name === 'hardBreak') hasHardBreak = true;
+    });
+    if (hasHardBreak) {
+      const html = editor.getHTML().replace(/<br\s*\/?>/gi, '</p><p>');
+      const from = state.selection.from;
+      editor.commands.setContent(html, true);
+      editor.chain().focus().setTextSelection(Math.min(from, editor.state.doc.content.size)).setTextAlign(align).run();
+    } else {
+      editor.chain().focus().setTextAlign(align).run();
+    }
+  };
+
   const handleImageUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -307,28 +325,28 @@ export default function EditorToolbar({ editor, readOnly, onError }) {
 
         {/* Alignment */}
         <ToolbarButton
-          onClick={() => editor.chain().focus().setTextAlign('left').run()}
+          onClick={() => applyAlignment('left')}
           active={editor.isActive({ textAlign: 'left' })}
           title="Align Left"
         >
           <AlignLeft className="w-4 h-4" />
         </ToolbarButton>
         <ToolbarButton
-          onClick={() => editor.chain().focus().setTextAlign('center').run()}
+          onClick={() => applyAlignment('center')}
           active={editor.isActive({ textAlign: 'center' })}
           title="Align Center"
         >
           <AlignCenter className="w-4 h-4" />
         </ToolbarButton>
         <ToolbarButton
-          onClick={() => editor.chain().focus().setTextAlign('right').run()}
+          onClick={() => applyAlignment('right')}
           active={editor.isActive({ textAlign: 'right' })}
           title="Align Right"
         >
           <AlignRight className="w-4 h-4" />
         </ToolbarButton>
         <ToolbarButton
-          onClick={() => editor.chain().focus().setTextAlign('justify').run()}
+          onClick={() => applyAlignment('justify')}
           active={editor.isActive({ textAlign: 'justify' })}
           title="Justify"
         >
