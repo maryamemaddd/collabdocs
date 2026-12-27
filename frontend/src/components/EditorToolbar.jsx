@@ -326,32 +326,90 @@ export default function EditorToolbar({ editor, readOnly }) {
         </div>
 
         {inTable && (
-          <>
-            <ToolbarButton
+          <div className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg bg-blue-50/70 dark:bg-blue-500/10 border border-blue-200/70 dark:border-blue-500/30">
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().addRowBefore().run()}
+              title="Add Row Above"
+              className="px-1.5 py-1 text-[11px] font-medium rounded text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"
+            >
+              +Row↑
+            </button>
+            <button
+              type="button"
               onClick={() => editor.chain().focus().addRowAfter().run()}
               title="Add Row Below"
+              className="px-1.5 py-1 text-[11px] font-medium rounded text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"
             >
-              <Rows3 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-            </ToolbarButton>
-            <ToolbarButton
-              onClick={() => editor.chain().focus().addColumnAfter().run()}
-              title="Add Column Right"
-            >
-              <Columns3 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-            </ToolbarButton>
-            <ToolbarButton
+              +Row↓
+            </button>
+            <button
+              type="button"
               onClick={() => editor.chain().focus().deleteRow().run()}
               title="Delete Row"
+              className="px-1.5 py-1 text-[11px] font-medium rounded text-amber-700 dark:text-amber-300 hover:bg-white dark:hover:bg-slate-800"
             >
-              <PlusSquare className="w-4 h-4 text-amber-600 rotate-45" />
-            </ToolbarButton>
+              -Row
+            </button>
+            <div className="w-px h-4 bg-blue-200 dark:bg-blue-500/30 mx-0.5" />
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().addColumnBefore().run()}
+              title="Add Column Left"
+              className="px-1.5 py-1 text-[11px] font-medium rounded text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"
+            >
+              +Col←
+            </button>
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().addColumnAfter().run()}
+              title="Add Column Right"
+              className="px-1.5 py-1 text-[11px] font-medium rounded text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"
+            >
+              +Col→
+            </button>
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().deleteColumn().run()}
+              title="Delete Column"
+              className="px-1.5 py-1 text-[11px] font-medium rounded text-amber-700 dark:text-amber-300 hover:bg-white dark:hover:bg-slate-800"
+            >
+              -Col
+            </button>
+            <div className="w-px h-4 bg-blue-200 dark:bg-blue-500/30 mx-0.5" />
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().mergeCells().run()}
+              disabled={!editor.can().mergeCells()}
+              title="Merge Selected Cells"
+              className="px-1.5 py-1 text-[11px] font-medium rounded text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 disabled:opacity-40"
+            >
+              Merge
+            </button>
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().splitCell().run()}
+              disabled={!editor.can().splitCell()}
+              title="Split Cell"
+              className="px-1.5 py-1 text-[11px] font-medium rounded text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 disabled:opacity-40"
+            >
+              Split
+            </button>
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().toggleHeaderRow().run()}
+              title="Toggle Header Row"
+              className="px-1.5 py-1 text-[11px] font-medium rounded text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"
+            >
+              Header
+            </button>
             <ToolbarButton
               onClick={() => editor.chain().focus().deleteTable().run()}
               title="Delete Table"
             >
-              <Trash2 className="w-4 h-4 text-red-500" />
+              <Trash2 className="w-3.5 h-3.5 text-red-500" />
             </ToolbarButton>
-          </>
+          </div>
         )}
 
         <ToolbarButton
