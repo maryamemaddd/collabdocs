@@ -1,15 +1,15 @@
 const multer = require('multer');
 const path = require('path');
 
-const ALLOWED_EXTENSIONS = ['.txt', '.md'];
-const maxFileSizeMb = Number(process.env.MAX_FILE_SIZE_MB) || 2;
+const ALLOWED_EXTENSIONS = ['.txt', '.md', '.docx'];
+const maxFileSizeMb = Number(process.env.MAX_FILE_SIZE_MB) || 5;
 
 const storage = multer.memoryStorage();
 
 const fileFilter = (req, file, cb) => {
   const ext = path.extname(file.originalname || '').toLowerCase();
   if (!ALLOWED_EXTENSIONS.includes(ext)) {
-    const err = new Error('Only .txt and .md files are supported.');
+    const err = new Error('Only .txt, .md, and .docx files are supported.');
     err.statusCode = 400;
     return cb(err, false);
   }

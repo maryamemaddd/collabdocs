@@ -46,6 +46,11 @@ describe('CollabDocs API - Health & Auth Guards', () => {
     expect(res.statusCode).toBe(401);
   });
 
+  test('POST /api/documents/upload without token returns 401', async () => {
+    const res = await request(app).post('/api/documents/upload');
+    expect(res.statusCode).toBe(401);
+  });
+
   test('GET /api/unknown-route returns 404', async () => {
     const res = await request(app).get('/api/unknown-route');
     expect(res.statusCode).toBe(404);

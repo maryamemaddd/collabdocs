@@ -77,13 +77,13 @@ export default function DashboardPage() {
     e.target.value = '';
 
     const ext = file.name.split('.').pop()?.toLowerCase();
-    if (!['txt', 'md'].includes(ext)) {
-      setError('Only .txt and .md files are supported.');
+    if (!['txt', 'md', 'docx'].includes(ext)) {
+      setError('Only .txt, .md, and .docx files are supported.');
       return;
     }
 
-    if (file.size > 2 * 1024 * 1024) {
-      setError('File size must be 2MB or less.');
+    if (file.size > 5 * 1024 * 1024) {
+      setError('File size must be 5MB or less.');
       return;
     }
 
@@ -176,17 +176,17 @@ export default function DashboardPage() {
           <button
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            title="Upload .txt / .md"
+            title="Import .txt / .md / .docx"
             className="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium rounded-xl transition-all active:scale-[0.98] mb-6"
           >
             <Upload className="w-4 h-4 shrink-0" />
-            {!sidebarCollapsed && (uploading ? 'Uploading...' : 'Upload .txt / .md')}
+            {!sidebarCollapsed && (uploading ? 'Importing...' : 'Import Word / Text')}
           </button>
 
           <input
             ref={fileInputRef}
             type="file"
-            accept=".txt,.md"
+            accept=".txt,.md,.docx"
             onChange={handleFileChange}
             className="hidden"
           />

@@ -1,4 +1,5 @@
 const path = require('path');
+const mammoth = require('mammoth');
 const Document = require('../models/Document');
 const DocumentVersion = require('../models/DocumentVersion');
 const User = require('../models/User');
@@ -162,13 +163,26 @@ exports.deleteDocument = async (req, res, next) => {
 exports.uploadDocument = async (req, res, next) => {
   try {
     if (!req.file) {
-      return res.status(400).json({ message: 'Please select a .txt or .md file to upload.' });
+      return res.status(400).json({ message: 'Please select a .txt, .md, or .docx file to upload.' });
     }
 
     const ext = path.extname(req.file.originalname).toLowerCase();
     const baseTitle = path.basename(req.file.originalname, ext).trim() || 'Uploaded Document';
-    const rawText = req.file.buffer.toString('utf-8');
-    const htmlContent = convertTextToHtml(rawText, ext);
+
+    let htmlContent = '<p></p>';
+    if (ext === '.docx') {
+      try {
+        const result = await mammoth.convertToHtml({ buffer: req.file.buffer });
+        htmlContent = result.value || '<p></p>';
+      } catch {
+        return res.status(400).json({
+          message: 'Unable to parse this .docx file. Please ensure it is a valid, uncorrupted Word document.',
+        });
+      }
+    } else {
+      const rawText = req.file.buffer.toString('utf-8');
+      htmlContent = convertTextToHtml(rawText, ext);
+    }
 
     const doc = await Document.create({
       title: baseTitle,

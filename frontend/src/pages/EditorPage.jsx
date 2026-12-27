@@ -4,6 +4,19 @@ import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';
 import Placeholder from '@tiptap/extension-placeholder';
+import { TextStyle } from '@tiptap/extension-text-style';
+import FontFamily from '@tiptap/extension-font-family';
+import Color from '@tiptap/extension-color';
+import Highlight from '@tiptap/extension-highlight';
+import TextAlign from '@tiptap/extension-text-align';
+import Subscript from '@tiptap/extension-subscript';
+import Superscript from '@tiptap/extension-superscript';
+import { Table } from '@tiptap/extension-table';
+import TableRow from '@tiptap/extension-table-row';
+import TableHeader from '@tiptap/extension-table-header';
+import TableCell from '@tiptap/extension-table-cell';
+import Image from '@tiptap/extension-image';
+import { FontSize } from '../utils/fontSizeExtension';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -26,7 +39,7 @@ import CommentsPanel from '../components/CommentsPanel';
 import VersionHistoryPanel from '../components/VersionHistoryPanel';
 import FindReplaceBar from '../components/FindReplaceBar';
 import { useToast } from '../context/ToastContext';
-import { exportAsTxt, exportAsMarkdown, exportAsPdf } from '../utils/exportDoc';
+import { exportAsTxt, exportAsMarkdown, exportAsPdf, exportAsDocx } from '../utils/exportDoc';
 
 export default function EditorPage() {
   const { id } = useParams();
@@ -87,6 +100,19 @@ export default function EditorPage() {
     extensions: [
       StarterKit,
       Underline,
+      TextStyle,
+      FontFamily,
+      FontSize,
+      Color,
+      Highlight.configure({ multicolor: true }),
+      TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      Subscript,
+      Superscript,
+      Table.configure({ resizable: true }),
+      TableRow,
+      TableHeader,
+      TableCell,
+      Image.configure({ inline: false, allowBase64: true }),
       Placeholder.configure({
         placeholder: 'Start writing your document...',
       }),
@@ -136,6 +162,17 @@ export default function EditorPage() {
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     };
   }, [id, editor]);
+
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (saveStatus === 'unsaved' || saveStatus === 'saving') {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [saveStatus]);
 
   const handleTitleChange = (e) => {
     const nextTitle = e.target.value;
@@ -313,6 +350,16 @@ export default function EditorPage() {
                 onMouseLeave={() => setExportOpen(false)}
                 className="absolute right-0 mt-2 w-44 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-lg py-1.5 z-50"
               >
+                <button
+                  onClick={async () => {
+                    setExportOpen(false);
+                    await exportAsDocx(title, editor?.getHTML());
+                    toast.success('Exported as Word (.docx)');
+                  }}
+                  className="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                >
+                  Export as Word (.docx)
+                </button>
                 <button
                   onClick={() => {
                     exportAsPdf(title, editor?.getHTML());

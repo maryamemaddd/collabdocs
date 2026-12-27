@@ -13,14 +13,14 @@ A full-stack collaborative document management and rich-text editing SaaS applic
 
 - **Authentication:** User registration, login, JWT-based route protection, and quick demo account sign-in.
 - **Document Management:** Create, rename, edit, auto-save, reopen, and delete documents. Separate **My Documents** and **Shared with Me** sections with live title search.
-- **Rich Text Editor:** Tiptap editor with Bold, Italic, Underline, Headings (H1–H3), Bullet & Numbered Lists, Undo/Redo, and debounced auto-save with live status (`Saved`, `Saving...`, `Unsaved`).
+- **Rich Text Editor:** Tiptap editor with Font Family, Font Size, Text & Highlight Colors, Alignment (Left/Center/Right/Justify), Bold, Italic, Underline, Strikethrough, Subscript, Superscript, Clear Formatting, Headings (H1–H3), Bullet & Numbered Lists, Tables (3x3 insert, add row, delete), Images, Undo/Redo, and debounced auto-save with live status (`Saved`, `Saving...`, `Unsaved`).
 - **Comments & Discussions:** Document-level comments, replies, resolve/reopen, and author/owner deletion.
 - **Version History:** Automatic debounced snapshots (max once every 2 minutes), version preview, and safe restoration (snapshots current state before restoring).
 - **Find & Replace:** In-document search, match counter, next/previous navigation, single replace, and replace all.
 - **Live Document Statistics:** Real-time word count, character count, paragraph count, and estimated reading time.
 - **File Upload & Export:**
-  - **Upload:** `.txt` and `.md` files (up to 2MB) converted into editable rich-text documents.
-  - **Export:** PDF (print-ready), Markdown (`.md`), and Plain Text (`.txt`).
+  - **Upload:** `.txt`, `.md`, and Microsoft Word `.docx` files (up to 5MB, parsed via `mammoth`) converted into editable rich-text documents.
+  - **Export:** Microsoft Word (`.docx` via `docx`), PDF (print-ready), Markdown (`.md`), and Plain Text (`.txt`).
 - **Sharing & Direct Permissions:** Share documents by email with `viewer` or `editor` roles, update collaborator permissions directly, or remove access. All permissions are enforced on the backend.
 - **Light & Dark Mode:** Persistent theme toggle across all pages, modals, and the editor canvas.
 
