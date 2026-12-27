@@ -2,11 +2,22 @@ import Image from '@tiptap/extension-image';
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react';
 import { useRef, useState } from 'react';
 
+const HANDLES = [
+  { id: 'nw', xDir: -1, yDir: -1, cls: '-top-1 -left-1 cursor-nwse-resize' },
+  { id: 'n', xDir: 0, yDir: -1, cls: '-top-1 left-1/2 -translate-x-1/2 cursor-ns-resize' },
+  { id: 'ne', xDir: 1, yDir: -1, cls: '-top-1 -right-1 cursor-nesw-resize' },
+  { id: 'w', xDir: -1, yDir: 0, cls: 'top-1/2 -translate-y-1/2 -left-1 cursor-ew-resize' },
+  { id: 'e', xDir: 1, yDir: 0, cls: 'top-1/2 -translate-y-1/2 -right-1 cursor-ew-resize' },
+  { id: 'sw', xDir: -1, yDir: 1, cls: '-bottom-1 -left-1 cursor-nesw-resize' },
+  { id: 's', xDir: 0, yDir: 1, cls: '-bottom-1 left-1/2 -translate-x-1/2 cursor-ns-resize' },
+  { id: 'se', xDir: 1, yDir: 1, cls: '-bottom-1 -right-1 cursor-nwse-resize' },
+];
+
 function ResizableImageComponent({ node, updateAttributes, selected, editor }) {
   const imgRef = useRef(null);
   const [resizing, setResizing] = useState(false);
 
-  const startResize = (mode) => (e) => {
+  const startResize = (xDir, yDir) => (e) => {
     if (!editor.isEditable) return;
     e.preventDefault();
     e.stopPropagation();
@@ -19,13 +30,13 @@ function ResizableImageComponent({ node, updateAttributes, selected, editor }) {
 
     const calcSize = (ev) => {
       const nextWidth =
-        mode === 'height'
+        xDir === 0
           ? null
-          : Math.max(60, Math.min(800, startWidth + (ev.clientX - startX)));
+          : Math.max(60, Math.min(800, startWidth + (ev.clientX - startX) * xDir));
       const nextHeight =
-        mode === 'width'
+        yDir === 0
           ? null
-          : Math.max(40, Math.min(800, startHeight + (ev.clientY - startY)));
+          : Math.max(40, Math.min(800, startHeight + (ev.clientY - startY) * yDir));
       return { nextWidth, nextHeight };
     };
 
@@ -53,48 +64,43 @@ function ResizableImageComponent({ node, updateAttributes, selected, editor }) {
   };
 
   return (
-    <NodeViewWrapper className="relative inline-block max-w-full my-2 group">
+    <NodeViewWrapper
+      className={`relative inline-block max-w-full my-2 group ${
+        selected || resizing ? 'outline-1 outline-dashed outline-slate-400' : ''
+      }`}
+    >
       <img
         ref={imgRef}
         src={node.attrs.src}
         alt={node.attrs.alt || ''}
         title={node.attrs.title || ''}
+        data-drag-handle
+        draggable={editor.isEditable}
         style={{
           width: node.attrs.width || 'auto',
           height: node.attrs.height || 'auto',
           maxWidth: '100%',
         }}
         className={`rounded-lg block transition-shadow ${
-          selected || resizing ? 'ring-2 ring-blue-500' : ''
-        }`}
+          editor.isEditable ? 'cursor-grab active:cursor-grabbing' : ''
+        } ${selected || resizing ? 'ring-2 ring-blue-500' : ''}`}
       />
-      {editor.isEditable && (
-        <>
-          {/* Width-only handle (Right edge) */}
+      {editor.isEditable &&
+        HANDLES.map((h) => (
           <div
-            onMouseDown={startResize('width')}
-            title="Drag to resize width only"
-            className="absolute top-1/2 -translate-y-1/2 right-1 w-2 h-7 bg-blue-600 border border-white rounded-full cursor-ew-resize opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
+            key={h.id}
+            onMouseDown={startResize(h.xDir, h.yDir)}
+            title="Drag to resize"
+            className={`absolute w-2.5 h-2.5 bg-slate-600 dark:bg-blue-500 border border-white rounded-[1px] opacity-0 group-hover:opacity-100 transition-opacity shadow-xs ${h.cls}`}
           />
-          {/* Height-only handle (Bottom edge) */}
-          <div
-            onMouseDown={startResize('height')}
-            title="Drag to resize height only"
-            className="absolute bottom-1 left-1/2 -translate-x-1/2 h-2 w-7 bg-blue-600 border border-white rounded-full cursor-ns-resize opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
-          />
-          {/* Free corner handle (Width & Height) */}
-          <div
-            onMouseDown={startResize('both')}
-            title="Drag to resize width & height"
-            className="absolute bottom-1 right-1 w-3.5 h-3.5 bg-blue-600 border-2 border-white rounded-xs cursor-nwse-resize opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
-          />
-        </>
-      )}
+        ))}
     </NodeViewWrapper>
   );
 }
 
 export const ResizableImage = Image.extend({
+  draggable: true,
+
   addAttributes() {
     return {
       ...this.parent?.(),

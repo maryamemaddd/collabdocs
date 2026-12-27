@@ -22,8 +22,7 @@ import {
   Redo,
   PlusSquare,
   Trash2,
-  Rows3,
-  Columns3,
+  ChevronDown,
 } from 'lucide-react';
 
 const FONTS = [
@@ -59,6 +58,10 @@ export default function EditorToolbar({ editor, readOnly }) {
   const [tableMenuOpen, setTableMenuOpen] = useState(false);
   const [tableRows, setTableRows] = useState(3);
   const [tableCols, setTableCols] = useState(3);
+  const [fontMenuOpen, setFontMenuOpen] = useState(false);
+  const [sizeMenuOpen, setSizeMenuOpen] = useState(false);
+  const savedFontRef = useRef('');
+  const savedSizeRef = useRef('');
 
   if (!editor || readOnly) return null;
 
@@ -84,37 +87,110 @@ export default function EditorToolbar({ editor, readOnly }) {
   return (
     <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs border-b border-slate-200 dark:border-slate-800 sticky top-16 z-20 transition-colors">
       <div className="max-w-5xl mx-auto flex flex-wrap items-center gap-1 px-3 sm:px-4 py-2">
-        {/* Font Family */}
-        <select
-          value={currentFont}
-          onChange={(e) => {
-            const val = e.target.value;
-            if (!val) editor.chain().focus().unsetFontFamily().run();
-            else editor.chain().focus().setFontFamily(val).run();
+        {/* Font Family with Live Hover Preview */}
+        <div
+          className="relative"
+          onMouseLeave={() => {
+            if (fontMenuOpen) {
+              if (!savedFontRef.current) editor.chain().focus().unsetFontFamily().run();
+              else editor.chain().focus().setFontFamily(savedFontRef.current).run();
+              setFontMenuOpen(false);
+            }
           }}
-          title="Font Family"
-          className="text-xs px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500 max-w-[120px]"
         >
-          {FONTS.map((f) => (
-            <option key={f.label} value={f.value}>
-              {f.label}
-            </option>
-          ))}
-        </select>
+          <button
+            type="button"
+            onClick={() => {
+              if (!fontMenuOpen) savedFontRef.current = currentFont;
+              setFontMenuOpen((v) => !v);
+              setSizeMenuOpen(false);
+            }}
+            title="Font Family"
+            className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 max-w-[130px]"
+          >
+            <span className="truncate">
+              {FONTS.find((f) => f.value === currentFont)?.label || 'Default'}
+            </span>
+            <ChevronDown className="w-3 h-3 shrink-0 text-slate-400" />
+          </button>
+          {fontMenuOpen && (
+            <div className="absolute left-0 mt-1 w-44 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl py-1 z-50">
+              {FONTS.map((f) => (
+                <button
+                  key={f.label}
+                  type="button"
+                  onMouseEnter={() => {
+                    if (!f.value) editor.chain().unsetFontFamily().run();
+                    else editor.chain().setFontFamily(f.value).run();
+                  }}
+                  onClick={() => {
+                    if (!f.value) editor.chain().focus().unsetFontFamily().run();
+                    else editor.chain().focus().setFontFamily(f.value).run();
+                    savedFontRef.current = f.value;
+                    setFontMenuOpen(false);
+                  }}
+                  style={{ fontFamily: f.value || 'inherit' }}
+                  className={`w-full text-left px-3 py-1.5 text-xs hover:bg-blue-50 dark:hover:bg-blue-500/15 ${
+                    currentFont === f.value
+                      ? 'text-blue-600 dark:text-blue-400 font-semibold'
+                      : 'text-slate-700 dark:text-slate-200'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
-        {/* Font Size */}
-        <select
-          value={SIZES.includes(currentSize) ? currentSize : '16px'}
-          onChange={(e) => editor.chain().focus().setFontSize(e.target.value).run()}
-          title="Font Size"
-          className="text-xs px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500"
+        {/* Font Size with Live Hover Preview */}
+        <div
+          className="relative"
+          onMouseLeave={() => {
+            if (sizeMenuOpen) {
+              if (!savedSizeRef.current) editor.chain().focus().unsetFontSize().run();
+              else editor.chain().focus().setFontSize(savedSizeRef.current).run();
+              setSizeMenuOpen(false);
+            }
+          }}
         >
-          {SIZES.map((s) => (
-            <option key={s} value={s}>
-              {s.replace('px', '')}
-            </option>
-          ))}
-        </select>
+          <button
+            type="button"
+            onClick={() => {
+              if (!sizeMenuOpen) savedSizeRef.current = editor.getAttributes('textStyle').fontSize || '';
+              setSizeMenuOpen((v) => !v);
+              setFontMenuOpen(false);
+            }}
+            title="Font Size"
+            className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700"
+          >
+            <span>{currentSize.replace('px', '')}</span>
+            <ChevronDown className="w-3 h-3 shrink-0 text-slate-400" />
+          </button>
+          {sizeMenuOpen && (
+            <div className="absolute left-0 mt-1 w-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl py-1 z-50">
+              {SIZES.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onMouseEnter={() => editor.chain().setFontSize(s).run()}
+                  onClick={() => {
+                    editor.chain().focus().setFontSize(s).run();
+                    savedSizeRef.current = s;
+                    setSizeMenuOpen(false);
+                  }}
+                  className={`w-full text-left px-3 py-1.5 text-xs hover:bg-blue-50 dark:hover:bg-blue-500/15 ${
+                    currentSize === s
+                      ? 'text-blue-600 dark:text-blue-400 font-semibold'
+                      : 'text-slate-700 dark:text-slate-200'
+                  }`}
+                >
+                  {s.replace('px', '')} px
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         <div className="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-1" />
 

@@ -108,7 +108,7 @@ export default function EditorPage() {
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Subscript,
       Superscript,
-      Table.configure({ resizable: true }),
+      Table.extend({ draggable: true }).configure({ resizable: true }),
       TableRow,
       TableHeader,
       TableCell,
