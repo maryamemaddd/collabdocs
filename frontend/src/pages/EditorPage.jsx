@@ -425,7 +425,7 @@ export default function EditorPage() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25 }}
-          className="max-w-[816px] mx-auto bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 sm:p-12 tiptap-editor"
+          className="a4-page-canvas mx-auto bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-8 sm:p-[20mm] tiptap-editor"
         >
           <EditorContent editor={editor} />
         </motion.div>

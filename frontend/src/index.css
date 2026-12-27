@@ -11,10 +11,23 @@
 /* Tiptap Editor Styles */
 .tiptap-editor .ProseMirror {
   outline: none;
-  min-height: 540px;
+  min-height: 297mm;
   line-height: 1.75;
   font-size: 1.03125rem;
   color: #1e293b;
+}
+
+.a4-page-canvas {
+  width: 100%;
+  max-width: 210mm;
+  min-height: 297mm;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(297mm - 2px),
+    rgba(148, 163, 184, 0.35) calc(297mm - 2px),
+    rgba(148, 163, 184, 0.35) 297mm
+  );
 }
 
 .dark .tiptap-editor .ProseMirror {
