@@ -12,9 +12,9 @@ import TextAlign from '@tiptap/extension-text-align';
 import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
 import { Table } from '@tiptap/extension-table';
-import TableRow from '@tiptap/extension-table-row';
-import TableHeader from '@tiptap/extension-table-header';
-import TableCell from '@tiptap/extension-table-cell';
+import { TableRow } from '@tiptap/extension-table-row';
+import { TableHeader } from '@tiptap/extension-table-header';
+import { TableCell } from '@tiptap/extension-table-cell';
 import { ResizableImage } from '../utils/resizableImageExtension';
 import { FontSize } from '../utils/fontSizeExtension';
 import { motion } from 'framer-motion';
@@ -109,7 +109,20 @@ export default function EditorPage() {
       Subscript,
       Superscript,
       Table.extend({ draggable: true }).configure({ resizable: true, cellMinWidth: 50 }),
-      TableRow,
+      TableRow.extend({
+        addAttributes() {
+          return {
+            height: {
+              default: null,
+              parseHTML: (element) => element.style.height || null,
+              renderHTML: (attributes) => {
+                if (!attributes.height) return {};
+                return { style: `height: ${attributes.height}` };
+              },
+            },
+          };
+        },
+      }),
       TableHeader,
       TableCell,
       ResizableImage.configure({ inline: false, allowBase64: true }),
@@ -261,6 +274,43 @@ export default function EditorPage() {
     const readingTime = Math.max(1, Math.ceil(words / 200));
     return { words, chars, paragraphs, readingTime };
   }, [docText]);
+
+  const handleEditorMouseDown = (e) => {
+    if (isReadOnly || !editor) return;
+    const cell = e.target.closest('td, th');
+    if (!cell) return;
+    const row = cell.parentElement;
+    if (!row || row.tagName !== 'TR') return;
+    const rect = row.getBoundingClientRect();
+    // Check if mouse is near the bottom border of the row (within 6px)
+    if (rect.bottom - e.clientY > 6) return;
+
+    e.preventDefault();
+    const startY = e.clientY;
+    const startHeight = rect.height;
+
+    const onMouseMove = (moveEvent) => {
+      const nextHeight = Math.max(28, Math.round(startHeight + (moveEvent.clientY - startY)));
+      row.style.height = `${nextHeight}px`;
+    };
+
+    const onMouseUp = (upEvent) => {
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseup', onMouseUp);
+      const finalHeight = Math.max(28, Math.round(startHeight + (upEvent.clientY - startY)));
+      const pos = editor.view.posAtDOM(row, 0);
+      if (pos >= 0) {
+        const tr = editor.state.tr.setNodeMarkup(pos - 1, undefined, {
+          ...editor.state.doc.nodeAt(pos - 1)?.attrs,
+          height: `${finalHeight}px`,
+        });
+        editor.view.dispatch(tr);
+      }
+    };
+
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+  };
 
   if (loading) {
     return (
@@ -480,6 +530,7 @@ export default function EditorPage() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25 }}
+          onMouseDown={handleEditorMouseDown}
           className="a4-page-canvas mx-auto bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-8 sm:p-[20mm] tiptap-editor"
         >
           <EditorContent editor={editor} />
